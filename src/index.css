@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --touch-target: 2.75rem;
+
+    /* used only for the bottom inset color */
+    --app-bg: #000000;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    height: 100%;
+    overflow-x: hidden;
+    /* Remove hard black page color so our layered background is visible */
+    background-color: #000;
+  }
+
+  body {
+    /* Make body transparent so global background shows through */
+    @apply bg-transparent text-foreground antialiased;
+    height: 100%;
+    overflow-x: hidden;
+    touch-action: manipulation;
+  }
+
+  #root {
+    height: 100%;
+    overflow: auto;
+  }
+
+  /* ---- iOS bottom safe-area painter (ONLY changes the white strip) ---- */
+  body::after {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    /* the exact height of the iPhone Home Indicator inset */
+    height: env(safe-area-inset-bottom);
+    height: constant(safe-area-inset-bottom); /* legacy iOS fallback */
+
+    background: var(--app-bg); /* black */
+    pointer-events: none;
+    z-index: 2147483647;
+  }
+  /* -------------------------------------------------------------------- */
+
+  /* Improve mobile form inputs */
+  input,
+  select,
+  textarea {
+    @apply text-base;
+    font-size: 16px !important;
+  }
+
+  /* Remove iOS rounded corners */
+  input[type="search"],
+  input[type="text"],
+  input[type="email"],
+  input[type="password"] {
+    -webkit-appearance: none;
+    border-radius: 0;
+  }
+}
+
+@layer components {
+  .safe-area {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  .btn {
+    @apply px-4 py-2 rounded-lg font-medium transition-colors min-h-[var(--touch-target)];
+  }
+
+  .btn-primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80;
+  }
+
+  .btn-secondary {
+    @apply bg-muted text-muted-foreground hover:bg-muted/90 active:bg-muted/80;
+  }
+
+  .input {
+    @apply w-full px-4 py-2 bg-muted text-foreground rounded-lg border border-border 
+           focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[var(--touch-target)];
+  }
+
+  .card {
+    @apply bg-card text-card-foreground rounded-lg border border-border p-6;
+  }
+
+  /* Mobile-optimized grid layouts */
+  .grid-responsive {
+    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4;
+  }
+
+  /* Mobile-optimized touch targets */
+  .touch-target {
+    @apply min-h-[var(--touch-target)] min-w-[var(--touch-target)] flex items-center justify-center;
+  }
+}
+
+/* Mobile-specific optimizations */
+@media (max-width: 768px) {
+  .container {
+    @apply px-4;
+  }
+
+  .card {
+    @apply p-4;
+  }
+
+  .touch-scroll {
+    -webkit-overflow-scrolling: touch;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .touch-scroll::-webkit-scrollbar {
+    display: none;
+  }
+}
